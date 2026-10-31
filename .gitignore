@@ -138,6 +138,7 @@ __marimo__/
 .direnv/
 .agents/
 
+
 # Calepin (Typst notebook) runtime and cached chunk results
 .calepin/
 

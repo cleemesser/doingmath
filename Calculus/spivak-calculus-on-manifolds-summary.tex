@@ -1,0 +1,334 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=2cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage[colorlinks,linkcolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+
+\newcolumntype{S}{>{\raggedright\arraybackslash$}p{0.25\textwidth}<{$}}
+\newcolumntype{M}{>{\raggedright\arraybackslash}p{0.51\textwidth}}
+\newcolumntype{L}{>{\raggedright\arraybackslash}p{0.16\textwidth}}
+
+\newcommand{\symtable}[1]{%
+  \begin{longtable}{SML}
+  \toprule
+  \multicolumn{1}{l}{\textbf{Symbol}} & \textbf{Meaning} & \textbf{Where} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \multicolumn{1}{l}{\textbf{Symbol}} & \textbf{Meaning} & \textbf{Where} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  #1
+  \end{longtable}%
+}
+
+\title{Calculus on Manifolds (Michael Spivak, 1965)\\[2pt]
+       \large Summary of Major Symbols and Concepts, by Chapter}
+\author{Summary of \texttt{spivak-calculus-on-manifolds.pdf} (146 pp.)}
+\date{}
+
+\begin{document}
+\maketitle
+\tableofcontents
+\bigskip
+
+\section*{How to read this book}
+\addcontentsline{toc}{section}{How to read this book}
+
+The book has one destination: the \textbf{generalized Stokes' Theorem}
+\[
+\int_{M}d\omega=\int_{\partial M}\omega ,
+\]
+and every chapter is machinery for stating it.  Spivak's own framing (Preface) is
+that the classical vector-calculus theorems of Green, Gauss and Stokes are a single
+theorem in disguise, and that the disguise is the coordinate-bound notation of
+$\mathrm{grad}$, $\mathrm{curl}$ and $\mathrm{div}$.
+
+The route is short and steep --- 146 pages --- and takes three steps:
+
+\begin{enumerate}
+\item \textbf{Differentiation done right} (Ch.~1--2).  The derivative $Df(a)$ is a
+      \emph{linear map}, defined by an approximation condition, not an array of
+      partials.  Partial derivatives come later and are a computational device.
+\item \textbf{Integration done right} (Ch.~3).  Riemann integration on rectangles,
+      then the two tools that let it be globalized: \textbf{measure zero} (which
+      characterizes integrability, via Lebesgue's criterion) and \textbf{partitions
+      of unity} (which patch local definitions into global ones).
+\item \textbf{Forms} (Ch.~4--5).  Alternating tensors give $k$-forms; the exterior
+      derivative $d$ generalizes $\mathrm{grad}/\mathrm{curl}/\mathrm{div}$
+      simultaneously; chains and then manifolds give something to integrate over; and
+      Stokes' Theorem falls out twice --- once for chains (Ch.~4), once for manifolds
+      (Ch.~5).
+\end{enumerate}
+
+The last section, ``The Classical Theorems,'' then \emph{recovers} Green, Gauss and
+the classical Stokes as corollaries.  That ordering is the argument of the book.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Master symbol table}
+
+\subsection*{Euclidean space and topology (Ch.~1)}
+\symtable{
+\mathbb{R}^{n}                  & Euclidean $n$-space; a point is $x=(x^{1},\dots,x^{n})$    & 1 \\
+\lvert x\rvert                  & the \textbf{norm}; ``length $=$ norm''                     & 1 \\
+\langle x,y\rangle              & the \textbf{inner product}; usual one $\sum x^{i}y^{i}$     & 2, 77 \\
+e_{1},\dots,e_{n}               & the \emph{usual} basis for $\mathbb{R}^{n}$                & 3 \\
+\pi^{i}                         & the $i$-th \textbf{projection function}                    & 11 \\
+\mathrm{interior}\,A,\;\mathrm{exterior}\,A,\;\partial A & interior, exterior, \textbf{boundary of a set} & 7 \\
+o(f,x)                          & the \textbf{oscillation} of $f$ at $x$                     & 13 \\
+}
+
+\subsection*{Differentiation (Ch.~2)}
+\symtable{
+Df(a)                           & the \textbf{derivative}: the \emph{linear map} with $\lvert f(a+h)-f(a)-Df(a)h\rvert/\lvert h\rvert\rightarrow0$ & 16 \\
+f^{\prime}(a)                   & the \textbf{Jacobian matrix} --- the matrix \emph{of} $Df(a)$ in the usual bases & 17 \\
+D_{i}f(a)                       & the $i$-th \textbf{partial derivative}                     & 25 \\
+D_{i,j}f                        & higher-order (mixed) partials                              & 26 \\
+D_{v}f(a)                       & the \textbf{directional derivative}                        & 33 \\
+C^{\infty}                      & smooth; Spivak writes ``differentiable $=C^{\infty}$'' for forms & 26, 88 \\
+\nabla f,\;\mathrm{grad}\,f     & the gradient (introduced late, as a \emph{derived} object) & 96 \\
+}
+
+\subsection*{Integration (Ch.~3)}
+\symtable{
+L(f,P),\;U(f,P)                 & \textbf{lower} and \textbf{upper sums} over a partition $P$ & 47 \\
+\underline{\int},\;\overline{\int} & \textbf{lower} and \textbf{upper integrals}              & 58 \\
+\int_{A}f                       & the integral over a set                                    & 48, 55 \\
+v(A)                            & the \textbf{volume} (content) of a rectangle or set        & 47, 56 \\
+\chi_{A}                        & the \textbf{characteristic function} of $A$                & 55 \\
+\Phi                            & a \textbf{partition of unity}, subordinate to a cover      & 63 \\
+}
+
+\subsection*{Tensors and forms (Ch.~4)}
+\symtable{
+\mathcal{T}^{k}(V)              & the vector space of $k$-\textbf{tensors} on $V$ (multilinear $V^{k}\rightarrow\mathbb{R}$) & 75 \\
+S\otimes T                      & the \textbf{tensor product}                                & 75 \\
+\Lambda^{k}(V)                  & \textbf{alternating} $k$-tensors --- \emph{but see the Addenda note below} & 78 \\
+\mathrm{Alt}(T)                 & the alternation operator, $\frac{1}{k!}\sum_{\sigma\in S_{k}}\mathrm{sgn}\,\sigma\cdot T(v_{\sigma(1)},\dots)$ & 78 \\
+\mathrm{sgn}\,\sigma            & the \textbf{sign of a permutation}: $+1$ if even, $-1$ if odd & 78 \\
+\omega\wedge\eta                & the \textbf{wedge product}                                 & 79 \\
+\det                            & the determinant, as the motivating alternating $n$-tensor  & 78 \\
+\mathbb{R}^{n}_{p},\;v_{p}      & the \textbf{tangent space} at $p$, and a tangent vector there & 86 \\
+dx^{i}                          & the dual basis covector; the atoms of every form           & 88--89 \\
+\omega                          & a \textbf{differential form} (a $k$-form field)            & 88 \\
+d\omega                         & the \textbf{differential} (exterior derivative)            & 91 \\
+f^{*}\omega                     & the \textbf{pullback} of a form along $f$                  & 89 \\
+c,\;\partial c                  & a \textbf{chain} and its \textbf{boundary}                 & 97, 98 \\
+I^{k}                           & the \textbf{standard $k$-cube}; a \textbf{singular $k$-cube} is a map $c:I^{k}\rightarrow\mathbb{R}^{n}$ & 97 \\
+\int_{c}\omega                  & the integral of a form over a chain                        & 101 \\
+}
+
+\subsection*{Manifolds (Ch.~5)}
+\symtable{
+M                               & a \textbf{manifold}; $\dim M$ its dimension                & 109 \\
+\mathbb{H}^{n}                  & the \textbf{half-space}, used to define a manifold-with-boundary & 113 \\
+\partial M                      & the \textbf{boundary of a manifold-with-boundary}          & 113 \\
+M_{p}                           & the tangent space of $M$ at $p$                            & 115 \\
+\mu                             & an \textbf{orientation}; $\mu_{p}$ at a point              & 117, 119 \\
+n(p)                            & the \textbf{outward unit normal}                           & 119 \\
+dV                              & the \textbf{volume element} of an oriented manifold        & 83, 126 \\
+dA,\;ds                         & the element of area / of length                            & 126 \\
+\int_{M}\omega                  & the integral of a form over a manifold                     & 123--124 \\
+}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Chapter 1 --- Functions on Euclidean Space (p.~1)}
+
+\paragraph{Norm and inner product (p.~1).}  $\lvert x\rvert$, $\langle x,y\rangle$,
+the \textbf{triangle inequality}, the \textbf{polarization identity},
+\textbf{orthogonality}, angle and angle-preserving maps, norm-preserving maps,
+bilinearity, symmetry and positive definiteness of the inner product.
+
+\paragraph{Subsets of Euclidean space (p.~5).}  Open and closed \textbf{rectangles};
+open and closed sets; interior, exterior and \textbf{boundary of a set};
+\textbf{open cover}; \textbf{compact}; the \textbf{Heine--Borel Theorem}.
+
+\paragraph{Functions and continuity (p.~11).}  Functions, domain, graph;
+\textbf{component functions}; composition; \textbf{projection functions}; limits and
+continuity; the \textbf{oscillation} $o(f,x)$, which is the tool Ch.~3 uses to
+characterize the set of discontinuities.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Chapter 2 --- Differentiation (p.~15)}
+
+\paragraph{Basic definitions (p.~19).}  The central move of the book:
+$f:\mathbb{R}^{n}\rightarrow\mathbb{R}^{m}$ is \textbf{differentiable at $a$} if
+there is a \emph{linear map} $\lambda$ with
+\[
+\lim_{h\rightarrow0}\frac{\lvert f(a+h)-f(a)-\lambda(h)\rvert}{\lvert h\rvert}=0 ,
+\]
+and then $Df(a)\equiv\lambda$ is unique.  ``Equal up to $n$-th order'' formalizes the
+approximation idea.  The \textbf{Jacobian matrix} $f^{\prime}(a)$ is the matrix
+representing $Df(a)$ --- a representation, not the definition.
+
+\paragraph{Basic theorems (p.~25).}  Linearity; the \textbf{chain rule}
+$D(g\circ f)(a)=Dg(f(a))\circ Df(a)$ --- a \emph{composition of linear maps}, which is
+why it looks like matrix multiplication in coordinates.
+
+\paragraph{Partial derivatives (p.~30).}  $D_{i}f$; maxima and minima; higher-order
+(mixed) partials and the theorem that they commute under continuity;
+\textbf{continuously differentiable} ($C^{1}$).
+
+\paragraph{Derivatives (p.~34).}  The key implication: \emph{continuous partials
+$\Rightarrow$ differentiable.}  The converse fails, and the \textbf{directional
+derivative} $D_{v}f$ can exist in every direction without $f$ being differentiable ---
+Spivak is careful about this.  \textbf{Homogeneous functions}.
+
+\paragraph{Inverse functions (p.~34--39).}  The \textbf{Inverse Function Theorem}
+(p.~35): if $Df(a)$ is invertible then $f$ is invertible near $a$, and
+$Df^{-1}(f(a))=[Df(a)]^{-1}$.  (Addendum 1 notes $f^{-1}$ is in fact $C^{\infty}$ when
+$f$ is, via Cramer's rule on the entries of the inverse matrix.)
+
+\paragraph{Implicit functions (p.~41--44).}  The \textbf{Implicit Function Theorem},
+derived from the inverse function theorem.
+
+\paragraph{Notation (p.~44).}  A short, openly opinionated critique of classical
+partial-derivative notation: $\partial f/\partial x$ forces irrelevant letters into
+the statement of the chain rule, and ``note that $f$ means something different on the
+two sides of the equation!''  Spivak's point is that $df/dx$ tempts one into
+meaningless separate definitions of $df$ and $dx$ --- and that Chapter 4 will supply
+\emph{rigorous} definitions that make those manipulations theorems.  He then leaves it
+to the reader to decide whether the modern definitions are an improvement.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Chapter 3 --- Integration (p.~46)}
+
+\paragraph{Basic definitions (p.~46).}  Partitions of a closed rectangle;
+subrectangles; refinement; lower and upper sums $L(f,P)$, $U(f,P)$; lower and upper
+integrals; integrability.
+
+\paragraph{Measure zero and content zero (p.~50--52).}  Two distinct notions
+(countable vs.\ finite covers), carefully separated.
+
+\paragraph{Integrable functions (p.~52).}  \textbf{Lebesgue's criterion}: a bounded
+$f$ is Riemann integrable iff its set of discontinuities has \textbf{measure zero} ---
+stated via the oscillation $o(f,x)$ from Ch.~1.  \textbf{Jordan-measurable} sets;
+integration over a set using the characteristic function $\chi_{A}$; \textbf{content}.
+
+\paragraph{Fubini's Theorem (p.~56).}  Reduction of a multiple integral to
+\textbf{iterated integrals}, stated with upper/lower integrals so that it survives
+functions that are not integrable in each variable separately.
+\textbf{Cavalieri's principle} appears as an application.
+
+\paragraph{Partitions of unity (p.~63).}  The globalization tool: a family $\Phi$
+\textbf{subordinate} to an open cover, used to define $\int_{A}f$ for $A$ open and to
+make local constructions global.  Used again in Ch.~5 to define $\int_{M}\omega$.
+
+\paragraph{Change of variable (p.~67--72).}  The change-of-variable theorem with the
+$\lvert\det g^{\prime}\rvert$ factor; \textbf{polar coordinates}; \textbf{Sard's
+Theorem} (p.~72).
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Chapter 4 --- Integration on Chains (p.~75)}
+
+\paragraph{Algebraic preliminaries (p.~75).}  Multilinear functions;
+\textbf{$k$-tensors} $\mathcal{T}^{k}(V)$; the \textbf{tensor product}
+$S\otimes T$; the inner product as a symmetric $2$-tensor and $\det$ as an
+alternating $n$-tensor.  A $k$-tensor is \textbf{alternating} if interchanging two
+arguments flips the sign; these form $\Lambda^{k}(V)$.  The \textbf{alternation
+operator}
+\[
+\mathrm{Alt}(T)(v_{1},\dots,v_{k})=\frac{1}{k!}\sum_{\sigma\in S_{k}}\mathrm{sgn}\,\sigma\cdot T(v_{\sigma(1)},\dots,v_{\sigma(k)})
+\]
+projects $\mathcal{T}^{k}$ onto $\Lambda^{k}$ ($\mathrm{Alt}\circ\mathrm{Alt}=\mathrm{Alt}$).
+The \textbf{wedge product} (p.~79) is built from it.  Then \textbf{orientation}
+(p.~82), the \textbf{volume element} (p.~83), the \textbf{cross product} (p.~84) as a
+$3$-dimensional accident, and self-adjointness (p.~85).
+
+\paragraph{Fields and forms (p.~86).}  \textbf{Tangent space} $\mathbb{R}^{n}_{p}$;
+\textbf{vector fields}; \textbf{differential forms} as alternating-tensor fields;
+$dx^{i}$; continuity and differentiability of forms (``differentiable
+$=C^{\infty}$''); the \textbf{differential} $d$ (p.~91) and its properties
+($d\circ d=0$); \textbf{closed} and \textbf{exact} forms (p.~92);
+\textbf{star-shaped} sets and the \textbf{Poincar\'{e} Lemma} (p.~93--94): on a
+star-shaped set, closed $\Rightarrow$ exact.  \textbf{Divergence} and \textbf{curl}
+appear here (p.~88) as \emph{special cases of $d$}, which is the chapter's payoff.
+
+\paragraph{Geometric preliminaries (p.~97).}  \textbf{Singular $n$-cubes} and the
+\textbf{standard $n$-cube} $I^{n}$; \textbf{chains} as formal sums of cubes;
+\textbf{faces} of a singular cube; the \textbf{boundary} operator $\partial$, with
+$\partial\circ\partial=0$ mirroring $d\circ d=0$.
+
+\paragraph{The Fundamental Theorem of Calculus (p.~100--104).}  \textbf{Stokes'
+Theorem for chains}, $\int_{c}d\omega=\int_{\partial c}\omega$ (p.~102).  Then
+\textbf{line integrals}, \textbf{surface integrals}, \textbf{independence of
+parameterization}, and the \textbf{winding number}.  The chapter closes with complex
+applications: \textbf{Cauchy--Riemann equations}, the \textbf{Cauchy Integral Theorem}
+and \textbf{Formula}, and the \textbf{Fundamental Theorem of Algebra} (p.~105--106).
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Chapter 5 --- Integration on Manifolds (p.~109)}
+
+\paragraph{Manifolds (p.~109).}  \textbf{Manifolds} defined by local
+diffeomorphism to $\mathbb{R}^{k}$; \textbf{diffeomorphism}; \textbf{coordinate
+systems} and the \textbf{coordinate condition}; \textbf{manifold-with-boundary}
+(p.~113) via the half-space $\mathbb{H}^{n}$, with $\partial M$ the part landing on
+the boundary hyperplane.  Examples: the sphere, the torus, the M\"{o}bius strip.
+\textbf{Lagrange's method} / \textbf{Lagrangian multipliers} appear here (p.~122) as
+a manifold statement about constraints.
+
+\paragraph{Fields and forms on manifolds (p.~115).}  Tangent space $M_{p}$; vector
+fields and forms on $M$; \textbf{orientable} manifolds; \textbf{orientation},
+\textbf{consistent choices}, \textbf{induced orientation} on $\partial M$;
+orientation-preserving maps.  The M\"{o}bius strip is the standing counterexample to
+orientability.
+
+\paragraph{Stokes' Theorem on manifolds (p.~122--124).}  The theorem the book exists
+for:
+\[
+\int_{M}d\omega=\int_{\partial M}\omega ,
+\]
+with $\int_{M}\omega$ defined using a partition of unity (Ch.~3) and the induced
+orientation on $\partial M$.
+
+\paragraph{The volume element (p.~126).}  $dV$ on an oriented manifold; element of
+\textbf{length} and of \textbf{area}; \textbf{surface area}; \textbf{absolute} tensors
+and forms, which let one integrate on \emph{non}-orientable manifolds; the
+\textbf{outward unit normal}; the \textbf{solid angle} and \textbf{generalized cone}
+(p.~131); \textbf{linking number} (p.~132); manifolds-with-corners (p.~131).
+
+\paragraph{The classical theorems (p.~134).}  \textbf{Green's Theorem}, the
+\textbf{Divergence (Gauss) Theorem}, and the classical \textbf{Stokes' Theorem},
+each obtained as a specialization.  The physical vocabulary --- \textbf{buoyant
+force}, \textbf{incompressible} and \textbf{irrotational} fluids, rotation of a field
+--- appears here to show what the identities were for.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Notation traps worth flagging}
+
+\begin{itemize}
+\item \textbf{Spivak retracts his own $\Lambda^{k}(V)$ notation.}  Addendum~4 states
+      that ``the notation $\Lambda^{k}(V)$ appearing in this book is incorrect, since
+      it conflicts with the standard definition of $\Lambda^{k}(V)$ (as a certain
+      quotient of the tensor algebra of $V$).''  The space he means is naturally
+      isomorphic to $\Lambda^{k}(V^{*})$ for finite-dimensional $V$, and he suggests
+      $\Omega^{k}(V)$ instead --- \emph{substitution to be made on pp.~78--85, 88--89,
+      116 and 126--128}.  Anyone cross-reading this book with a modern text must
+      apply that correction mentally.
+\item \textbf{$Df(a)$ vs.\ $f^{\prime}(a)$.}  $Df(a)$ is the linear map; $f^{\prime}(a)$
+      is its matrix in the usual bases.  Most later texts write $Df$ for both.
+\item \textbf{$D_{i}f$ is a partial, $D_{v}f$ is directional, $Df$ is the total
+      derivative} --- three different things sharing one letter.  All directional
+      derivatives can exist at a point where $Df$ does not.
+\item \textbf{``Differentiable'' means $C^{\infty}$ for forms} (p.~88) but means the
+      approximation condition for functions (p.~15).  The word is overloaded by
+      design and Spivak flags it.
+\item \textbf{Measure zero $\neq$ content zero} (pp.~50--52) --- countable vs.\ finite
+      covers.  The distinction carries the integrability criterion.
+\item \textbf{$\partial$ is overloaded}: boundary of a \emph{set} (p.~7), of a
+      \emph{chain} (p.~98), and of a \emph{manifold-with-boundary} (p.~113).  These do
+      not coincide; the boundary of the closed unit ball as a set is the sphere, but
+      the manifold boundary is a different construction.
+\item \textbf{Errata worth knowing.}  Addendum~2 simplifies Theorem~3-8 and notes that
+      \emph{``the proof of the converse part contains an error''}; Addendum~3 amplifies
+      the argument in Theorem~3-14 (Sard's Theorem).  Read the Addenda (pp.~145--146)
+      before relying on those proofs.
+\end{itemize}
+
+\end{document}

@@ -6,28 +6,32 @@
 #       extension: .py
 #       format_name: percent
 #       format_version: '1.3'
-#       jupytext_version: 1.19.5
+#       jupytext_version: 1.19.6
 #   kernelspec:
-#     display_name: Python 3 (ipykernel)
+#     display_name: Python 3
 #     language: python
 #     name: python3
 # ---
 
 # %% [markdown]
-# # Divergence and Curl as Pieces of $DF$
+# # Divergence and Curl as Pieces of the derivative of a field, $DF$
 #
 # ### What the derivative of a vector field is, and how $\operatorname{div}$ and $\operatorname{curl}$ relate to it.
 #
-# A vector field $F:\mathbb{R}^n \to \mathbb{R}^n$ is special among smooth maps. Its derivative at a
-# point, $p \in \mathbb{R}^n$, is a is a linear map from a space to
-# itself. The name for this sort of map from linear algebra is an "endomorphism." And the name for the vector space is the tangent space at $p$.
+# First some defintions. A vector field is a type of function. We will use a capital $F$ to differentiate from a generic function. We will focus first on special case that is relevant for many applications, a function on 3D space that assigns a vector to each point of this space. This could represent the velocity of the wind in the atmosphere or velocity of a fluid in a container, or the force exerted on a body in space by gravity or an electric field. It is could to keep this $n=3$ case in mind as we go through the more abstract aspects of the math.
+#
+#  Let's define a vector field $F:\mathbb{R}^n \to \mathbb{R}^n$. We will use capital $F$ for field to distinguish it from other function types. (We note that because it maps a space back to itself, it is special among smooth maps and called an "endomorphism".)
+#
+# The derivative of $F$ at a point, $p \in \mathbb{R}^n$, is a **linear** map from a space to itself. The local vector space, which is like a copy of the original space reproduced at each point, is called the tangent space at $p$, and denoted $T_p\mathbb{R}^n$. Given this we can define the derivative as:
 #
 # $$DF(p) : T_p\mathbb{R}^n \longrightarrow T_p\mathbb{R}^n .$$
 #
-# For a general map $f : M \to N$ the derivative goes $T_pM \to T_{f(p)}N$, between two *different*
-# spaces. Such a thing has no trace, no eigenvalues and no symmetric part in general. Only when the domain and
-# the codomain are the same space does $DF(p)$ become a matrix you are allowed to take the trace of.
-# Everything below follows from that one fact.
+# ### More generally, when the function maps from one space to a different space
+# For a general differentiable map $f : M \to N$ the derivative maps $T_pM \to T_{f(p)}N$, between two *different*
+# spaces. If $f$ meets the usual smoothness conditins, it still has a derivative $Df$. But $Df$ has no trace, no eigenvalues and no symmetric part in general. Only when the domain and the image of $f$ are the same space does $DF(p)$ become a matrix you are allowed to take the trace of.
+#
+# ### Brief aside: Viewing linear functions as matrices.
+# We can talk about these linear functions as matrices. If we want to emphasize the difference between a linear function, $L$ and its matrix form I will put square brackets. The matrix form of $L$ is then $[L]$. But usually we will just be a little loose with our language and and talk about the matrix $[L]$ as if it *was* the linear function $L$.
 #
 # Any square matrix splits into a symmetric and an antisymmetric part. The symmetric part then
 # splits again, into a multiple of the identity plus a trace-free remainder. That gives three
@@ -42,7 +46,9 @@
 #            \;+\; \underbrace{A}_{\substack{\text{antisymmetric}\\ \text{(infinitesimal rotation)}}}$$
 #
 # The word *isotropic* is doing real work there. $\tfrac{1}{n}(\operatorname{tr}DF)I$ is not "the
-# diagonal of $DF$". It is the diagonal's average, copied into every diagonal slot. Any way in which
+# diagonal of $DF$". It is the diagonal's average, copied into every diagonal slot.
+#
+# Any way in which
 # the stretching depends on direction is a departure from that average. Those departures live in
 # $S_0$, whose own diagonal is usually nonzero. So scaling is split across the first *and* second
 # pieces. Only the isotropic part of it sits in the first.
@@ -57,7 +63,9 @@
 #
 # Read the two nonzero pieces. The first says *expand evenly at rate $1$ in every direction*. The
 # second says *and on top of that, stretch at rate $2$ along $x$ while contracting at rate $1$ in
-# $y$ and $z$*. Neither piece describes $F$. Only the sum does. Notice that the first piece assigns
+# $y$ and $z$*. Neither piece describes $F$. Only the sum does.
+#
+# Notice that the first piece assigns
 # motion to $y$ and $z$, where $F$ moves nothing at all. The average of $(3,0,0)$ knows nothing
 # about which direction was the stretched one.
 #
@@ -76,7 +84,9 @@
 # In $\mathbb{R}^3$ that middle piece holds 5 of the 9 components. So "div and curl" is not a full
 # description of $DF$. It reads two of the three parts and throws away the largest one. Knowing this
 # tells you what div and curl can and cannot see. It also tells you why curl is a *vector* only in
-# three dimensions, and why div needs less structure than curl. Gradient enters from the other end.
+# three dimensions, and why div needs less structure than curl.
+#
+# Gradient enters from the other end.
 # It is the operator that *builds* vector fields whose third piece is zero.
 #
 # We then take Spivak's view, from *Calculus on Manifolds*. The important object is not
@@ -84,9 +94,10 @@
 # different forms built from $F$. $d$ plus a metric and an orientation provides all you need for differentiation.
 # It includes as special cases the vector-valued curl and the classical Green, Stokes and Gauss theorems.
 #
-# Every claim here is checked in code. Numbers are checked with `np.allclose`. Where the claim is an
-# identity for *all* fields, it is checked symbolically with SymPy over generic functions. A
-# symbolic check of that kind is a proof, not a spot check.
+# Code tests every claim here. `np.allclose` tests the numbers. Where the claim is an identity
+# for *all* fields, SymPy tests it symbolically over generic functions. A symbolic test of that
+# kind is a proof, not a test of a few examples. JAX automatic differentiation tests each
+# divergence a second time, independently of the finite differences.
 #
 # Prerequisites. Sections 1–9 need only a first undergraduate course in linear algebra (matrices,
 # transpose, trace, eigenvalues, the dot product) and multivariable calculus. Section 10 is a
@@ -138,27 +149,41 @@ GREY = "#888888"
 
 
 # %% [markdown]
-# ## Numerical toolkit
+# ### What is the cross product?
 #
-# A finite-difference Jacobian, the three projections, and a pair of maps we will use throughout.
+# To understand the cross product ($v \times w$) and the curl ($\nabla \times F$) it is good to review that there is a special situation in the 3D vector space that is a mapping between the 3D vectors and 3x3 antisymmetric matrices. Then 
 #
+# #### The mapping between 3D vectors and 3x3 antisymmetric matrices.
 # The hat map $\widehat{\;\cdot\;}$ and the vee map $\mathrm{vee}$ come next. An antisymmetric
 # $3\times3$ matrix has zeros on the diagonal and only three independent entries. So it holds
 # exactly as much information as a vector in $\mathbb{R}^3$. The two maps that translate between
 # them are
 #
-# $$\widehat{w}\;=\;\begin{pmatrix} 0 & -w_3 & w_2\\ w_3 & 0 & -w_1\\ -w_2 & w_1 & 0\end{pmatrix},
+# $$\mathrm{hat}(w) = \widehat{w}\;=\;\begin{pmatrix} 0 & -w_3 & w_2\\ w_3 & 0 & -w_1\\ -w_2 & w_1 & 0\end{pmatrix} \;=\; W,
 # \qquad\qquad
-# \mathrm{vee}\!\begin{pmatrix} 0 & -c & b\\ c & 0 & -a\\ -b & a & 0\end{pmatrix} \;=\; (a,\,b,\,c).$$
+# \mathrm{vee}\!\begin{pmatrix} 0 & -w_3 & w_2\\ w_3 & 0 & -w_1\\ -w_2 & w_1 & 0\end{pmatrix} \;=\; W^{\vee} \;=\; (w_1,\,w_2,\,w_3)^T \;=\; w.$$
+#
+#
 #
 # In words, hat takes a vector and builds the antisymmetric matrix that acts as "cross with that
 # vector", $\widehat{w}\,v = w\times v$. The vee map is its inverse. It reads the three independent
 # entries $\mathrm{vee}(A)=(A_{32},\,A_{13},\,A_{21})$ back off as a vector. The two are inverse to
-# each other, because $\mathrm{vee}(\widehat{w})=w$ and $\widehat{\mathrm{vee}(A)}=A$ for every
-# antisymmetric $A$. So "antisymmetric $3\times3$ matrix" and "vector in $\mathbb{R}^3$" are two
-# spellings of the same thing. That bijection is the whole reason a curl can be written as a vector
-# in three dimensions. §7 shows that it exists in no other dimension. This is the same convention as
-# the `LieGroups/SO3_Lie_Theory` notebook.
+# each other, because $\mathrm{vee}(\widehat{w})=w$ and $\widehat{\mathrm{vee}(A)}=A$ for every antisymmetric $A$.
+#
+# So "antisymmetric $3\times3$ matrix" and "vector in $\mathbb{R}^3$" are now two equivalent ways to describe the same thing. That bijection is the whole reason that we can write a curl as a vector in three dimensions. §7 shows that it exists in no other dimension. [This is the same convention as
+# the `LieGroups/SO3_Lie_Theory` notebook.]
+#
+# ### Next steps beyond the cross product and the curl.
+# Though we will cover this in another place. Since the cross product really only works in 3D. What works in other dimnensions. It turns out antisymmetric objects can still represent rotations, they just don't neatly map back to their original space. Geometrically, you can get a hint of why this is true in that a rotation in 3D can be defined by its axis and the axis can be defined by a vector (at least mostly, this is why sometimes we get the term "pseudovector" in cross products). However in 2D and 4D and higher, rotations are not defined by a single axis in the base space, instead, they are defined by the planes they sweep through. So there the direction that is developed usally is the wedge prodcut and anti-symmetric (differential) forms. For example, even in 4D, $v \wedge w$ can define a plane for $v,w \in \mathbb{R}^4$.
+#
+#
+
+
+# %% [markdown]
+# ## Numerical toolkit
+#
+# A finite-difference Jacobian, the three projections, and a pair of maps we will use throughout.
+#
 
 
 # %%
@@ -234,23 +259,78 @@ def curl2(F, p, h=1e-6):
 
 
 # %% [markdown]
+# ### A second differentiator: JAX
+#
+# Every derivative above comes from finite differences. A finite difference has two errors. The
+# step $h$ causes a truncation error, and the subtraction of nearly equal numbers causes a rounding
+# error. Automatic differentiation (exact derivatives by the chain rule, applied to the code) has
+# no truncation error. JAX computes $DF(p)$ to floating-point precision. Each section below
+# repeats its divergence test with JAX. If two methods with independent errors agree, the result is
+# stronger than either method alone.
+#
+# The example fields take a second argument, `xp`, the array namespace. With `xp=np`, the default,
+# a field is plain NumPy and stays fast in the long simulations. With `xp=jnp`, JAX can trace it.
+# One definition serves both methods, so both methods differentiate the same function.
+#
+# Two JAX operators give the divergence:
+#
+# * `jax.jacfwd(F)(p)` builds the whole matrix $DF(p)$, and $\operatorname{div}F = \operatorname{tr}DF$.
+# * `jax.jvp(F, (p,), (v,))` gives the product $DF(p)\,v$ without the matrix. The divergence is
+#   then $\sum_i e_i\cdot DF(p)\,e_i$, one product for each basis vector $e_i$.
+
+
+# %%
+import jax
+import jax.numpy as jnp
+
+jax.config.update("jax_enable_x64", True)  # float64, to match the NumPy side
+
+
+def jacobian_ad(F, p):
+    """DF(p) by forward-mode autodiff. F takes the array namespace as xp."""
+    return np.asarray(jax.jacfwd(lambda q: F(q, xp=jnp))(jnp.asarray(p, float)))
+
+
+def div_ad(F, p):
+    """div F = tr DF, with DF from autodiff."""
+    return float(np.trace(jacobian_ad(F, p)))
+
+
+def div_jvp(F, p):
+    """div F = Σ eᵢ·DF eᵢ, one Jacobian-vector product per axis, without forming DF."""
+    p = jnp.asarray(p, float)
+    Fj = lambda q: F(q, xp=jnp)
+    E = jnp.eye(p.size)
+    return float(sum(jax.jvp(Fj, (p,), (E[i],))[1][i] for i in range(p.size)))
+
+
+def curl3_ad(F, p):
+    """curl F = 2·vee(skew DF), with DF from autodiff."""
+    return 2.0 * vee(skew(jacobian_ad(F, p)))
+
+
+def curl2_ad(F, p):
+    J = jacobian_ad(F, p)
+    return J[1, 0] - J[0, 1]
+
+
+# %% [markdown]
 # ## 1. The decomposition of $DF$, and the two projections
 #
-# Write $J = DF(p)$, an $n\times n$ matrix. The splitting
+# Write $J = [DF(p)]$, an $n\times n$ matrix. The splitting
 #
 # $$J \;=\; \underbrace{\tfrac{\operatorname{tr}J}{n}I}_{\text{dilation}}
 #   \;+\;\underbrace{\left(\tfrac{J+J^{\mathsf T}}{2}-\tfrac{\operatorname{tr}J}{n}I\right)}_{S_0,\ \text{shear}}
 #   \;+\;\underbrace{\tfrac{J-J^{\mathsf T}}{2}}_{A,\ \text{rotation}}$$
 #
-# is just linear algebra: every matrix is (symmetric part) + (antisymmetric part), and every symmetric
-# matrix is (multiple of $I$) + (trace-free symmetric). Counting dimensions,
+# is linear algebra: every matrix is (symmetric part) + (antisymmetric part), and every symmetric
+# matrix is (multiple of $I$) + (trace-free symmetric). $S_0$ stands for symmetric with zero trace. Counting dimensions,
 #
-# $$\underbrace{n^2}_{\text{all matrices}} \;=\; \underbrace{1}_{\text{dilation}}
+# $$\underbrace{n^2}_{\text{full matrix}} \;=\; \underbrace{1}_{\text{dilation}}
 #   \;+\; \underbrace{\tfrac{n(n+1)}{2}-1}_{\text{trace-free symmetric}}
 #   \;+\; \underbrace{\tfrac{n(n-1)}{2}}_{\text{antisymmetric}} .$$
 #
-# In $n=3$ that reads $9 = 1 + 5 + 3$: one number, five, and three. Physicists will recognize the
-# same $1+5+3$ from reducing a rank-2 Cartesian tensor; §10 says why the split is forced rather than
+# In $n=3$ that reads $9 = 1 + 5 + 3$: one number, five, and three. Section §10 says why the split is forced rather than
 # merely convenient.
 #
 # The two classical operators are the two "easy" summands:
@@ -258,27 +338,29 @@ def curl2(F, p, h=1e-6):
 # $$\boxed{\operatorname{div}F \;=\; \operatorname{tr}DF} \qquad\qquad
 #   \boxed{A\,v \;=\; \tfrac12\,(\operatorname{curl}F)\times v \quad\text{in } \mathbb{R}^3}$$
 #
-# i.e. $\operatorname{curl}F = 2\,\mathrm{vee}(A)$. Divergence *is* the trace; curl *is* (twice) the
+# That is, $\operatorname{curl}F = 2\,\mathrm{vee}(A)$. Divergence *is* the trace. Curl *is* (twice) the
 # antisymmetric part, repackaged as a vector by the hat map. Nothing else about $DF$ appears.
 
 # %% [markdown]
 # ### What the first piece is *not*
 #
 # A natural first reading takes $\tfrac{\operatorname{tr}J}{n}I$ as "the diagonal of $J$", and $S_0$
-# as "the off-diagonal part". Both readings are wrong. The mistake matters, because it makes
-# divergence look like a full account of the stretching.
+# as "the off-diagonal part". This is not quite right. The divergence is not a full account of the stretching action of $DF$.
 #
-# Here is the counterexample. In the plane, $\operatorname{diag}(2,0)$ stretches $x$ and leaves $y$
-# alone. $\operatorname{diag}(1,1)$ expands evenly in every direction. The two have the same
-# divergence, $2$. What tells them apart is $S_0 = \operatorname{diag}(1,-1)$. That matrix is
-# diagonal and traceless, and div and curl are both blind to it. Uneven scaling is not in the first
-# piece at all.
+# Here is the counterexample. In the plane, $[DF]_p = \begin{pmatrix}2&0\\0&0\end{pmatrix}$ stretches $x$ and leaves $y$
+# alone. $[DF]_p = \begin{pmatrix}1&0\\0&1\end{pmatrix}$ expands evenly in every direction. The two have the same divergence, $2$.
+#
+# What tells them apart is $S_0 = \begin{pmatrix}1&0\\0&-1\end{pmatrix}$. That matrix is
+# diagonal and traceless. div and curl leave that part out. So knowing $\left. \nabla \cdot F \right|_{p} = 2$ does not distinguish bewteen even and uneven scaling.
 #
 # "Diagonal versus off-diagonal" is not a property of the map either. It is a property of the basis
 # you wrote the map in. Rotate $\operatorname{diag}(1,-1)$ by $45^\circ$ and you get
-# $\left(\begin{smallmatrix}0&1\\1&0\end{smallmatrix}\right)$. That is the same deformation, seen in
-# a turned frame. The split below is therefore into isotropic, trace-free and antisymmetric parts.
+# $\left(\begin{smallmatrix}0&1\\1&0\end{smallmatrix}\right)$. That is the same deformation, seen in a turned frame.
+#
+# As a result, the split below is into isotropic, trace-free and antisymmetric parts.
 # Rotations preserve those three. Rotations do not preserve where the entries sit.
+#
+# Below we will verify these identities numerically using numpy and if available JAX.
 
 # %%
 print("same div, different geometry -- the first piece cannot tell these apart:")
@@ -347,7 +429,9 @@ assert np.allclose(
 #
 # That settles the question this subsection opened with. The diagonal of $DF$ holds three degrees of
 # freedom. Divergence sees exactly one of them, the mean $m$. The other two are the $\sigma_k$,
-# which sit in $S_0$. Neither div nor curl reaches $S_0$. The off-diagonal entries split the same
+# which sit in $S_0$. Neither div nor curl reaches $S_0$.
+#
+# The off-diagonal entries split the same
 # way. Their symmetric halves $\tfrac{b+d}{2}$, $\tfrac{c+g}{2}$, $\tfrac{f+h}{2}$ also join $S_0$.
 # That gives $S_0$ five components in all, $2 + 3$, which is the $5$ in $9 = 1 + 5 + 3$. The
 # antisymmetric halves are the curl.
@@ -386,13 +470,13 @@ S0_g
 
 # %%
 # A field with all three parts nonzero: dilation + strain + swirl, plus nonlinearity.
-def F3(p):
+def F3(p, xp=np):
     x, y, z = p
-    return np.array(
+    return xp.array(
         [
             x + 2.0 * y + 0.3 * y * z,
             -1.0 * x + 0.5 * y * y + z**2,
-            0.7 * np.sin(2.0 * x) * z - 0.4 * x * y,
+            0.7 * xp.sin(2.0 * x) * z - 0.4 * x * y,
         ]
     )
 
@@ -432,7 +516,7 @@ print(
 )
 
 # %% [markdown]
-# The last two checks matter. The splitting is an orthogonal decomposition, so
+# The last two tests matter. The splitting is an orthogonal decomposition, so
 # $\|DF\|^2 = \|D\|^2 + \|S_0\|^2 + \|A\|^2$ is a real budget. That budget lets us ask what
 # *fraction* of the derivative div and curl capture at a point.
 
@@ -449,6 +533,36 @@ for k, v_ in budget.items():
 print(
     f"\n  seen by div+curl: {(budget['dilation  (div)'] + budget['rotation  (curl)']) / total:.1%}"
 )
+
+# %% [markdown]
+# The same derivative with JAX in place of finite differences. This field also has a closed-form
+# divergence, $\operatorname{div}F = 1 + y + 0.7\sin 2x$. As a result, the test has a third,
+# exact reference.
+
+# %%
+J_ad = jacobian_ad(F3, p)
+x_, y_, z_ = p
+div_closed = 1.0 + y_ + 0.7 * np.sin(2.0 * x_)  # ∂ₓF₁ + ∂_yF₂ + ∂_zF₃ by hand
+
+print(
+    "DF(p), finite differences vs JAX : max |diff| =", f"{np.abs(J - J_ad).max():.1e}"
+)
+print("div F  closed form 1 + y + 0.7 sin 2x :", f"{div_closed:+.15f}")
+print("div F  = tr DF, finite differences    :", f"{div(F3, p):+.15f}")
+print("div F  = tr jax.jacfwd(F)             :", f"{div_ad(F3, p):+.15f}")
+print("div F  = Σ eᵢ·jax.jvp(F, eᵢ)          :", f"{div_jvp(F3, p):+.15f}")
+print("curl F, finite differences :", np.round(curl3(F3, p), 9))
+print("curl F, JAX                :", np.round(curl3_ad(F3, p), 9))
+
+assert np.allclose(J, J_ad, atol=1e-8)
+assert np.isclose(
+    div(F3, p), div_closed, rtol=0, atol=1e-8
+)  # finite differences: ~1e-10
+assert np.isclose(
+    div_ad(F3, p), div_closed, rtol=0, atol=1e-14
+)  # autodiff: rounding only
+assert np.isclose(div_jvp(F3, p), div_closed, rtol=0, atol=1e-14)
+assert np.allclose(curl3(F3, p), curl3_ad(F3, p), atol=1e-8)
 
 # %% [markdown]
 # ### The three atoms
@@ -628,7 +742,7 @@ print(
 #    spin part of a Hessian is zero because the Hessian is symmetric. Symmetry of second partials
 #    *is* curl-grad-zero.
 # 2. $\operatorname{div}\nabla f = \operatorname{tr}\operatorname{Hess}f = \Delta f$, the Laplacian.
-#    The Laplacian is the trace of the Hessian, just as the divergence is the trace of $DF$. It is
+#    The Laplacian is the trace of the Hessian, in the same way that the divergence is the trace of $DF$. It is
 #    the same projection, one step further along.
 # 3. A gradient field never spirals. A symmetric matrix has real eigenvalues and perpendicular
 #    eigenvectors. So near a critical point the flow $\dot x = -\nabla f$ can only stretch or
@@ -650,9 +764,9 @@ print("tr Hess f == Δf              :", sp.simplify(Hess.trace() - lap) == 0)
 
 
 # (1)–(3) again, numerically on a concrete function of three variables
-def fs3(p):
+def fs3(p, xp=np):
     x, y, z = p
-    return x**2 * y + np.sin(y * z) - 0.3 * x * z**2
+    return x**2 * y + xp.sin(y * z) - 0.3 * x * z**2
 
 
 p = np.array([0.4, -0.7, 1.1])
@@ -680,6 +794,36 @@ for hh in [1e-2, 1e-3, 1e-4]:
 print("   → 0 like O(h): the symmetry belongs to f, not to the difference formula.")
 
 # %% [markdown]
+# JAX gives the same three facts with no step size. `jax.grad` builds $\nabla f$ exactly, and
+# `jax.jacfwd` of that gradient is the Hessian. Here $\Delta f = 2y - (y^2+z^2)\sin(yz) - 0.6x$ by
+# hand.
+
+# %%
+grad_f = jax.grad(lambda q: fs3(q, xp=jnp))  # ∇f as a function, from autodiff
+H_ad = np.asarray(jax.jacfwd(grad_f)(jnp.asarray(p)))  # D(∇f) = Hess f
+x_, y_, z_ = p
+lap_closed = 2 * y_ - (y_**2 + z_**2) * np.sin(y_ * z_) - 0.6 * x_
+
+print(
+    "Hess f, finite differences vs JAX : max |diff| =", f"{np.abs(H - H_ad).max():.1e}"
+)
+print("‖skew Hess f‖ (JAX)               :", f"{np.linalg.norm(skew(H_ad)):.1e}")
+print("curl(∇f) (JAX)                    :", curl3_ad(lambda q, xp: grad_f(q), p))
+print("Δf closed form                    :", f"{lap_closed:+.15f}")
+print(
+    "div(∇f) = tr D(∇f) (JAX)          :", f"{div_ad(lambda q, xp: grad_f(q), p):+.15f}"
+)
+print(
+    "Δf = tr jax.hessian(f)            :",
+    f"{np.trace(jax.hessian(lambda q: fs3(q, xp=jnp))(p)):+.15f}",
+)
+
+assert np.allclose(H, H_ad, atol=1e-5)  # the finite-difference Hessian has h = 1e-4
+assert np.allclose(H_ad, H_ad.T, rtol=0, atol=1e-14)  # Clairaut, to rounding
+assert np.allclose(curl3_ad(lambda q, xp: grad_f(q), p), 0.0, atol=1e-14)
+assert np.isclose(div_ad(lambda q, xp: grad_f(q), p), lap_closed, rtol=0, atol=1e-14)
+
+# %% [markdown]
 # ### And the special case that ties §1 to the rest of the notebook
 #
 # Now set the *first* summand to zero as well. Take a gradient field with $\Delta f = 0$, which
@@ -693,7 +837,7 @@ print("   → 0 like O(h): the symmetry belongs to f, not to the difference form
 # This is where the notebook's running examples come from. $f = xy$ is harmonic, so
 # $\nabla f = (y,\,x)$ has zero divergence and zero curl even though $DF\neq 0$. That is the field
 # §8 uses to show what the two operators miss. Harmonic functions are exactly the scalar potentials
-# whose fields are invisible to div and curl. They are therefore exactly the ambiguity in the
+# whose fields are invisible to div and curl. As a result, they are exactly the ambiguity in the
 # Helmholtz decomposition.
 
 # %%
@@ -845,16 +989,15 @@ for name, P in [("stretch diag(2,1)", Pstretch), ("rotation by 0.7 rad", Q)]:
 
 # %% [markdown]
 # So in the stretched coordinates the *same physical motion* acquires a strain part and a different
-# curl, while the divergence is untouched. Divergence is invariant under *all* invertible changes of
-# frame; curl transforms correctly only under the **orthogonal** ones — those that preserve the inner
-# product. (§2 met the same fact one step earlier: the gradient itself already depends on which inner
+# curl, while the divergence is untouched. Divergence is invariant under *all* invertible changes of frame. Curl transforms correctly only under the *orthogonal* ones, which preserve the
+# inner product. (§2 met the same fact one step earlier: the gradient itself already depends on which inner
 # product you use.)
 #
-# > **On a manifold.** For a vector field $F$ on $M$, $DF$ is only defined once you choose a
-# > connection $\nabla$; then $\operatorname{div}F = \operatorname{tr}\nabla F$ and the trace kills the
-# > connection-dependence for the Levi-Civita choice. Equivalently, and better, define divergence with
-# > no connection at all by $\mathcal{L}_F\mu = (\operatorname{div}_\mu F)\,\mu$ for a volume form $\mu$
-# > — §6 shows this is the same thing.
+# > On a manifold, $DF$ for a vector field $F$ on $M$ has a meaning only after you choose a
+# > connection $\nabla$. Then $\operatorname{div}F = \operatorname{tr}\nabla F$. For the Levi-Civita
+# > connection, the trace removes the dependence on the connection. A better definition uses no
+# > connection at all: $\mathcal{L}_F\mu = (\operatorname{div}_\mu F)\,\mu$ for a volume form $\mu$.
+# > §6 shows that the two definitions agree.
 
 # %% [markdown]
 # ## 4. Divergence = rate of change of volume (Liouville)
@@ -913,10 +1056,10 @@ def flow_with_jacobian(F, p0, T, n=4000):
 
 
 # a compressible planar field with position-dependent divergence
-def Fcomp(q):
+def Fcomp(q, xp=np):
     x, y = q
-    return np.array(
-        [x - x**3 / 3.0 - y, x + 0.5 * y - 0.4 * x * y + 0.2 * np.sin(3 * x)]
+    return xp.array(
+        [x - x**3 / 3.0 - y, x + 0.5 * y - 0.4 * x * y + 0.2 * xp.sin(3 * x)]
     )
 
 
@@ -940,6 +1083,30 @@ print(
     np.isclose((np.linalg.det(Pe[-1]) - 1.0) / eps, div(Fcomp, q0), atol=1e-4),
     f"   ({(np.linalg.det(Pe[-1]) - 1.0) / eps:.6f} vs {div(Fcomp, q0):.6f})",
 )
+
+# %% [markdown]
+# The divergence in Liouville's formula, again with JAX. Here $\operatorname{div}F = 1.5 - x^2 - 0.4x$
+# by hand. `jax.vmap` evaluates the autodiff divergence at every point of the orbit in one call.
+# Then the quadrature of that divergence must give the same $\det D\varphi_T$.
+
+# %%
+div_Fcomp = lambda q: jnp.trace(jax.jacfwd(lambda r: Fcomp(r, xp=jnp))(q))
+divs_ad = np.asarray(jax.vmap(div_Fcomp)(jnp.asarray(xs)))  # div F at every orbit point
+divs_closed = 1.5 - xs[:, 0] ** 2 - 0.4 * xs[:, 0]
+integ_ad = np.trapezoid(divs_ad, ts)
+
+print("div F(q0): closed form", f"{1.5 - q0[0] ** 2 - 0.4 * q0[0]:+.12f}")
+print("           finite diff", f"{div(Fcomp, q0):+.12f}")
+print("           JAX        ", f"{div_ad(Fcomp, q0):+.12f}")
+print(
+    "max |div_JAX − div_closed| along the orbit :",
+    f"{np.abs(divs_ad - divs_closed).max():.1e}",
+)
+print("exp ∫₀ᵀ div F dt, JAX divergence           :", f"{np.exp(integ_ad):.8f}")
+print("det Dφ_T (integrated variational equation) :", f"{dets[-1]:.8f}")
+
+assert np.allclose(divs_ad, divs_closed, rtol=0, atol=1e-14)
+assert np.isclose(np.exp(integ_ad), dets[-1], rtol=1e-5)
 
 # %% [markdown]
 # The same statement, done with real area: carry a small disc of material points along the flow and
@@ -1104,8 +1271,9 @@ for t in [0.1, 0.01, 0.001]:
 #
 # $$\boxed{\ \big\langle \omega(a)\big\rangle_{a\in S^{1}} \;=\; \tfrac12\operatorname{curl}F\ }$$
 #
-# In words: curl is twice the mean angular velocity of material line elements. It is not the
-# rotation rate of any one of them. The classic example is simple shear $u = (y, 0)$. Its
+# In words: curl is twice the mean angular velocity of material line elements. It is not the rotation rate of any one of them.
+#
+# The classic example is simple shear $u = (y, 0)$. Its
 # streamlines are perfectly straight, yet its curl is $-1$. The horizontal arm of a cross does not
 # rotate at all. The vertical arm tips over at rate $-1$. The mean of the two is $-\tfrac12$.
 
@@ -1252,7 +1420,7 @@ plt.show()
 # both on a star-shaped domain.
 #
 # Below we implement $d$ and $\star$ from the definitions and run them on generic functions. That
-# way a `simplify(...) == 0` is a theorem about *all* smooth fields, not a spot check.
+# way a `simplify(...) == 0` is a theorem about *all* smooth fields, not a test of a few examples.
 
 # %%
 X, Y, Z = sp.symbols("x y z", real=True)
@@ -1382,7 +1550,7 @@ print("d(dF♭) = 0           ⇒ div curl F  = 0 :", d(d(flat(Fc))) == {})
 # of $DF$ that survive integration over a small sphere. The trace-free symmetric part integrates to
 # zero over any sphere, which is why div and curl cannot see it.
 #
-# Both limits converge like $O(r^2)$, and we can do better than checking the slope. Averaging a
+# Both limits converge like $O(r^2)$, and we can do better than a test of the slope. Averaging a
 # smooth $g$ over a ball of radius $r$ in $\mathbb{R}^n$ gives
 # $\bar g = g(p) + \frac{r^2}{2(n+2)}\Delta g(p) + O(r^4)$, so we can *predict* the leading errors:
 #
@@ -1479,6 +1647,33 @@ print(
     np.allclose(flux[-3:] - div_exact, rs[-3:] ** 2 / 10 * lap_div, rtol=0.05),
 )
 
+# JAX: the exact div and curl, and their Laplacians by nested autodiff. The finite-difference
+# Laplacians above nest two difference formulas, so each one loses digits to both step sizes.
+div_F3 = lambda q: jnp.trace(jax.jacfwd(lambda r: F3(r, xp=jnp))(q))
+curl_Fcomp = lambda q: (lambda Jq: Jq[1, 0] - Jq[0, 1])(
+    jax.jacfwd(lambda r: Fcomp(r, xp=jnp))(q)
+)
+lap_div_ad = float(jnp.trace(jax.hessian(div_F3)(jnp.asarray(p3))))
+lap_curl_ad = float(jnp.trace(jax.hessian(curl_Fcomp)(jnp.asarray(p2))))
+# by hand: div F3 = 1 + y + 0.7 sin 2x,  curl Fcomp = 2 − 0.4y + 0.6 cos 3x
+lap_div_closed = -2.8 * np.sin(2 * p3[0])
+lap_curl_closed = -5.4 * np.cos(3 * p2[0])
+print("\n                finite diff     JAX              closed form")
+print(
+    f"div F        {div_exact:+.10f}  {div_ad(F3, p3):+.13f}  {1 + p3[1] + 0.7 * np.sin(2 * p3[0]):+.13f}"
+)
+print(
+    f"curl F       {curl_exact:+.10f}  {curl2_ad(Fcomp, p2):+.13f}  {2 - 0.4 * p2[1] + 0.6 * np.cos(3 * p2[0]):+.13f}"
+)
+print(f"Δ(div F)     {lap_div:+.10f}  {lap_div_ad:+.13f}  {lap_div_closed:+.13f}")
+print(f"Δ(curl F)    {lap_curl:+.10f}  {lap_curl_ad:+.13f}  {lap_curl_closed:+.13f}")
+assert np.isclose(div_ad(F3, p3), div_exact, atol=1e-8)
+assert np.isclose(curl2_ad(Fcomp, p2), curl_exact, atol=1e-8)
+assert np.isclose(lap_div_ad, lap_div_closed, rtol=0, atol=1e-12)
+assert np.isclose(lap_curl_ad, lap_curl_closed, rtol=0, atol=1e-12)
+assert np.isclose(lap_div, lap_div_ad, rtol=1e-3)  # nested differences: ~4 digits
+assert np.isclose(lap_curl, lap_curl_ad, rtol=1e-3)
+
 fig, ax = plt.subplots(figsize=(7.2, 5.2))
 ax.loglog(
     rs,
@@ -1522,7 +1717,7 @@ plt.show()
 # $$\binom{n}{2} \;=\; n \qquad\Longleftrightarrow\qquad n = 3 .$$
 #
 # That is the whole story of the "vector curl". In other dimensions $dF^\flat$ still exists, and it
-# is still the antisymmetric part of $DF$. It just is not a vector:
+# is still the antisymmetric part of $DF$. But it is not a vector:
 #
 # | $n$ | antisymmetric matrices: $\binom{n}{2}$ | what "curl" is | decomposition $n^2 = 1 + (\tfrac{n(n+1)}{2}-1) + \binom{n}{2}$ |
 # |---|---|---|---|
@@ -1536,15 +1731,18 @@ plt.show()
 # only because $\binom{4}{2} = 3 + 3$. The cross product and the vector curl are $n=3$ coincidences.
 # The invariant object is the antisymmetric matrix, which is the 2-form of §6.
 #
-# The counting above is correct but thin. It says a vector curl *cannot* exist elsewhere, without
-# saying what does exist instead. [`The_Antisymmetric_Part_of_DF`](The_Antisymmetric_Part_of_DF.py)
-# takes this section as its starting point and answers that. It covers the spin bivector as
-# $\lfloor n/2\rfloor$ rotation planes. It gives the sharper reason $n=3$ is alone. A bivector needs
-# one plane and a normal line, which is why $n=5$ does not sneak through. It treats $\mathbf E$ and
-# $\mathbf B$ as one bivector in $\mathbb{R}^{1,3}$. It also treats
-# $\nabla F = \nabla\cdot F + \nabla\wedge F$ as the single operator behind both. It also settles
-# the question this section invites. $\mathbb{R}^7$ does have a cross product, but it is not
-# $SO(7)$-equivariant, so it gives no curl.
+# The counting above is correct but thin. It says that a vector curl *cannot* exist elsewhere, but
+# it does not say what does exist instead.
+# [`The_Antisymmetric_Part_of_DF`](The_Antisymmetric_Part_of_DF.py) starts from this section and
+# answers that question. It covers these topics:
+#
+# * The spin bivector as $\lfloor n/2\rfloor$ rotation planes.
+# * A sharper reason that $n=3$ is alone. A bivector needs one plane and a normal line, which is why
+#   $n=5$ does not sneak through.
+# * $\mathbf E$ and $\mathbf B$ as one bivector in $\mathbb{R}^{1,3}$.
+# * $\nabla F = \nabla\cdot F + \nabla\wedge F$ as the single operator behind both.
+# * The question that this section invites. $\mathbb{R}^7$ does have a cross product, but it is not
+#   $SO(7)$-equivariant, so it gives no curl.
 
 # %%
 print("n×n matrices:  n² = 1 (dilation) + [n(n+1)/2 − 1] (shear) + n(n−1)/2 (rotation)")
@@ -1576,7 +1774,9 @@ print(
 # The cleanest example is $F(x,y) = (y, x)$. It is the gradient of $xy$, so
 # $\operatorname{curl}F=0$. It is trace-free, so $\operatorname{div}F=0$. And yet
 # $DF = \left[\begin{smallmatrix}0&1\\1&0\end{smallmatrix}\right] \ne 0$. It is pure strain: a
-# saddle that stretches along $y=x$ and compresses along $y=-x$ at the same rate. Its potential $xy$
+# saddle that stretches along $y=x$ and compresses along $y=-x$ at the same rate.
+#
+# Its potential $xy$
 # is harmonic, which by §2 is exactly the statement $\operatorname{div}=\operatorname{curl}=0$. A
 # gradient field has no spin part at all. A *harmonic* potential removes the dilation part too, so
 # nothing but strain is left.
@@ -1625,10 +1825,10 @@ for Fi, name in invisible:
 # The vortex field: curl-free and divergence-free away from the origin, yet with circulation 2π
 # around any loop enclosing it. On the punctured plane its 1-form is closed but not exact —
 # H¹(ℝ²∖{0}) = ℝ. This is the Poincaré lemma failing when the domain is not star-shaped.
-def vortex(q):
+def vortex(q, xp=np):
     x, y = q
     r2 = x * x + y * y
-    return np.array([-y / r2, x / r2])
+    return xp.array([-y / r2, x / r2])
 
 
 for test_p in [np.array([1.0, 0.0]), np.array([0.3, 1.4]), np.array([-2.0, 0.5])]:
@@ -1651,6 +1851,20 @@ print(
 print(
     "the 1-form is closed but not exact. Poincaré's lemma needs a star-shaped domain."
 )
+
+# %% [markdown]
+# With JAX, the divergence and the curl of the vortex are zero to rounding, not only to the
+# accuracy of a step size.
+
+# %%
+for test_p in [np.array([1.0, 0.0]), np.array([0.3, 1.4]), np.array([-2.0, 0.5])]:
+    d_fd, d_ad = div(vortex, test_p, h=1e-5), div_ad(vortex, test_p)
+    c_ad = curl2_ad(vortex, test_p)
+    print(
+        f"  at {np.round(test_p, 2)}:  div finite diff = {d_fd:+.1e}   div JAX = {d_ad:+.1e}"
+        f"   curl JAX = {c_ad:+.1e}"
+    )
+    assert abs(d_ad) < 1e-14 and abs(c_ad) < 1e-14
 
 # %% [markdown]
 # ### The bigger picture: the linearization at a zero of $F$
@@ -1684,8 +1898,7 @@ print(
 # %% [markdown]
 # ## 9. Coda: Jacobians of learned flows
 #
-# The same decomposition is the working vocabulary for the Jacobian of a learned map. That is worth
-# knowing if you work on latent-space geometry.
+# The same decomposition is the working vocabulary for the Jacobian of a learned map. If you work on latent-space geometry, that is worth knowing.
 #
 # * Continuous normalizing flows. For $\dot z = F_\theta(z)$, the instantaneous change-of-variables
 #   formula is $\frac{d}{dt}\log p(z(t)) = -\operatorname{div}F_\theta(z(t))$. That is §4, Liouville
@@ -1701,7 +1914,8 @@ print(
 #   exactly the $t\to 0$ flow of §5. Dilation controls the log-volume, strain controls conditioning,
 #   and spin controls the frame twist.
 #
-# Below: the change-of-variables identity, checked against the flow Jacobian we already computed.
+# The next cell tests the change-of-variables identity against the flow Jacobian that we already
+# computed.
 
 # %%
 # log p_T(φ_T(x)) = log p_0(x) − ∫₀ᵀ div F dt   ⇔   p_T(φ_T(x)) · det Dφ_T = p_0(x)
@@ -1784,7 +1998,7 @@ for m in [100, 10_000, 1_000_000]:
 #   divergence *and* the scalar curl. They are $SO(2)$-invariant but not $O(2)$-invariant, because a
 #   reflection flips the sign of the scalar curl. That sign flip is what "pseudoscalar" means.
 #
-# All three multiplicities can be measured. Average the conjugation action over the group,
+# We can measure all three multiplicities. Average the conjugation action over the group,
 # $P(J)=\big\langle RJR^{\mathsf T}\big\rangle_{R\in SO(n)}$. That average is a projection onto the
 # invariant subspace, so the rank of $P$ is the multiplicity of the trivial representation. We build
 # $P$ by Monte-Carlo averaging over random rotations and read off its rank.
@@ -1890,18 +2104,21 @@ print(
 )
 
 # %% [markdown]
-# So the picture the notebook opened with is not a convenient way of slicing $DF$ — it is the only
-# rotationally coherent way, and divergence and curl exhaust the scalars and vectors it can produce.
-# Everything else about $DF$ lives in the 5-dimensional strain block, which by the same counting
-# argument cannot be reduced to a scalar or a vector at all. That is the structural reason §8's
+# So the picture that the notebook opened with is not one convenient way of slicing $DF$ among
+# many. It is the only rotationally coherent way. Divergence and curl give every scalar and vector
+# that it can produce. Everything else about $DF$ lives in the 5-dimensional strain block. By the
+# same counting argument, that block does not reduce to a scalar or a vector at all. That is the structural reason §8's
 # "invisible" fields are invisible: there is no operator of div-or-curl type left to see them with.
 #
-# **Further reading.** H. Weyl, *The Classical Groups*, Princeton, 1939 (the decomposition of tensor
-# representations of the orthogonal group); W. Fulton and J. Harris, *Representation Theory: A First
-# Course*, Springer, 1991, §§1–3 for Schur's lemma and multiplicity counting, Ch. 19 for
-# $\mathfrak{so}(n)$; and for the physics dictionary between $\mathbf 3\otimes\mathbf 3 = \mathbf
-# 1\oplus\mathbf 5\oplus\mathbf 3$ and multipole moments, J. D. Jackson, *Classical Electrodynamics*,
-# 3rd ed., Wiley, 1998, §4.1.
+# For further reading:
+#
+# * H. Weyl, *The Classical Groups*, Princeton, 1939. It covers the decomposition of tensor
+#   representations of the orthogonal group.
+# * W. Fulton and J. Harris, *Representation Theory: A First Course*, Springer, 1991. See §§1–3 for
+#   Schur's lemma and multiplicity counting, and Ch. 19 for $\mathfrak{so}(n)$.
+# * J. D. Jackson, *Classical Electrodynamics*, 3rd ed., Wiley, 1998, §4.1. It gives the physics
+#   dictionary between $\mathbf 3\otimes\mathbf 3 = \mathbf
+#   1\oplus\mathbf 5\oplus\mathbf 3$ and multipole moments.
 
 # %% [markdown]
 # ## Summary
@@ -1983,3 +2200,127 @@ print(
 #   flow.
 # - `LieGroups/SO3_Lie_Theory.py` covers the hat map from $\mathbb{R}^3$ to antisymmetric matrices,
 #   used here to turn $A$ into $\tfrac12\operatorname{curl}F$.
+
+
+# %% [markdown]
+# ## Appendix: Clairaut's theorem
+#
+# §2 used one fact without proof. The Hessian of a smooth function is symmetric. As a result, a
+# gradient field has no antisymmetric part, and $\operatorname{curl}\nabla f = 0$. The fact is
+# Clairaut's theorem, also called Schwarz's theorem. In §6 the same fact appears as $d^2 = 0$.
+#
+# ### The statement
+#
+# Let $f$ be a real function on an open set $U \subset \mathbb{R}^n$, and let $p \in U$. Write
+# $\partial_y\partial_x f$ for $\partial_y(\partial_x f)$, the derivative in $x$ first and then in
+# $y$. Suppose that $\partial_x f$, $\partial_y f$, $\partial_y\partial_x f$ and
+# $\partial_x\partial_y f$ exist on $U$. Suppose also that the two mixed partials are continuous at
+# $p$. Then
+#
+# $$\partial_y\partial_x f(p) \;=\; \partial_x\partial_y f(p).$$
+#
+# The other coordinates stay fixed through the whole argument, so it is enough to prove the
+# theorem for $n = 2$. A function of class $C^2$ (all second partials continuous) satisfies the
+# hypothesis at every point. Spivak states the theorem as Theorem 2-5 of *Calculus on Manifolds*.
+# His notation $D_{i,j}f$ means $D_j(D_i f)$, so the order of the indices is the reverse of the
+# order of the operators.
+#
+# ### A proof with the mean value theorem
+#
+# Let $p = (a, b)$, and take small numbers $h \neq 0$ and $k \neq 0$. The proof studies one number,
+# the second difference over the rectangle with corners $p$ and $(a+h, b+k)$:
+#
+# $$\Delta(h,k) \;=\; f(a+h,\,b+k) \;-\; f(a+h,\,b) \;-\; f(a,\,b+k) \;+\; f(a,\,b).$$
+#
+# The idea is to compute $\Delta$ in two orders. Each order gives one of the mixed partials.
+#
+# Step 1, $x$ first. Let $g(x) = f(x, b+k) - f(x, b)$. Then $\Delta = g(a+h) - g(a)$. The mean
+# value theorem gives a number $\theta_1$ between $0$ and $1$ with
+#
+# $$\Delta \;=\; h\,g'(a+\theta_1 h) \;=\; h\,\big[\partial_x f(a+\theta_1 h,\, b+k) - \partial_x f(a+\theta_1 h,\, b)\big].$$
+#
+# The bracket is a difference of the function $y \mapsto \partial_x f(a+\theta_1 h, y)$. Apply the
+# mean value theorem to it in $y$. This gives a number $\theta_2$ between $0$ and $1$ with
+#
+# $$\Delta \;=\; hk\;\partial_y\partial_x f(a+\theta_1 h,\; b+\theta_2 k).$$
+#
+# Step 2, $y$ first. Let $u(y) = f(a+h, y) - f(a, y)$. Then $\Delta = u(b+k) - u(b)$ is the same
+# number, grouped the other way. The same two steps, in the other order, give
+#
+# $$\Delta \;=\; hk\;\partial_x\partial_y f(a+\theta_4 h,\; b+\theta_3 k).$$
+#
+# Step 3. Divide both results by $hk$:
+#
+# $$\partial_y\partial_x f(a+\theta_1 h,\; b+\theta_2 k) \;=\; \frac{\Delta(h,k)}{hk} \;=\; \partial_x\partial_y f(a+\theta_4 h,\; b+\theta_3 k).$$
+#
+# Both points lie in the rectangle. Let $h$ and $k$ go to $0$. Both points then go to $p$. The two
+# mixed partials are continuous at $p$, so the left side goes to $\partial_y\partial_x f(p)$ and
+# the right side goes to $\partial_x\partial_y f(p)$. The middle is one number for every $h$ and
+# $k$, so the two limits are equal. $\blacksquare$
+#
+# The symmetry is in $\Delta$ itself. The second difference does not know which order you
+# differentiate in. Continuity is the step that carries this symmetry from the rectangle to the
+# point.
+#
+# ### Spivak's proof with Fubini's theorem
+#
+# Spivak gives the proof as Problem 3-28. Let $R = [a, a+h] \times [b, b+k]$. Integrate
+# $\partial_y\partial_x f$ over $R$ as an iterated integral. The fundamental theorem of calculus,
+# applied once in each variable, gives $\Delta(h,k)$. The other mixed partial gives
+# $\Delta(h,k)$ in the same way. So
+#
+# $$\int_R \big(\partial_y\partial_x f - \partial_x\partial_y f\big) \;=\; 0 \qquad \text{for every rectangle } R .$$
+#
+# Suppose that the difference is positive at $p$. By continuity, it is positive on a small
+# rectangle around $p$. Its integral over that rectangle is then positive. That is a
+# contradiction. A negative difference fails the same way. So the difference at $p$ is $0$.
+#
+# ### Why the hypothesis is necessary
+#
+# Without continuity, the theorem is false. Spivak's Problem 2-24 gives the standard example:
+#
+# $$f(x,y) \;=\; \frac{xy\,(x^2-y^2)}{x^2+y^2}, \qquad f(0,0) = 0 .$$
+#
+# Both mixed partials exist everywhere, but $\partial_y\partial_x f(0,0) = -1$ and
+# $\partial_x\partial_y f(0,0) = +1$. The proof fails at Step 3. At the origin
+# $\Delta(h,k)/(hk) = (h^2-k^2)/(h^2+k^2)$. That quotient depends on the direction in which
+# $(h,k)$ goes to $0$, so it has no limit. The next cell computes both mixed partials from the
+# definition, and shows that the quotient has no limit.
+
+# %%
+# Clairaut fails without continuity: Spivak's Problem 2-24.
+x, y = sp.symbols("x y", real=True)
+h, k = sp.symbols("h k", real=True, nonzero=True)
+f_bad = x * y * (x**2 - y**2) / (x**2 + y**2)  # with f(0, 0) = 0, so f = 0 on both axes
+
+# first partials on the axes, from the limit definition
+fx_on_y_axis = sp.limit(f_bad.subs({x: h, y: k}) / h, h, 0).subs(k, y)  # ∂ₓf(0, y)
+fy_on_x_axis = sp.limit(f_bad.subs({x: h, y: k}) / k, k, 0).subs(h, x)  # ∂_yf(x, 0)
+print("∂ₓf(0, y) =", fx_on_y_axis, "    ∂_yf(x, 0) =", fy_on_x_axis)
+
+# the mixed partials at the origin: differentiate those lines once more
+d_yx = sp.diff(fx_on_y_axis, y)  # ∂_y(∂ₓf)(0, 0)
+d_xy = sp.diff(fy_on_x_axis, x)  # ∂ₓ(∂_yf)(0, 0)
+print("∂_y∂ₓf(0,0) =", d_yx, "    ∂ₓ∂_yf(0,0) =", d_xy, "    -> not equal")
+assert d_yx == -1 and d_xy == 1
+
+# the mixed partial away from the origin is not continuous there
+mixed = sp.factor(sp.diff(f_bad, x, y))
+print("\n∂ₓ∂_yf away from the origin =", mixed)
+print(
+    "  on the x-axis:",
+    sp.simplify(mixed.subs(y, 0)),
+    "   on the y-axis:",
+    sp.simplify(mixed.subs(x, 0)),
+    "   -> no limit at (0, 0)",
+)
+assert sp.simplify(mixed.subs(y, 0)) == 1 and sp.simplify(mixed.subs(x, 0)) == -1
+
+# where the proof breaks: Δ(h,k) = f(h,k) at the origin, and Δ/(hk) depends on the direction
+quot = sp.simplify(f_bad.subs({x: h, y: k}) / (h * k))
+print("\nΔ(h,k)/(hk) at the origin =", quot)
+for s_ in [0.01, 0.5, 1.0, 2.0, 100.0]:
+    hh = 1e-6
+    print(
+        f"  along k = {s_:6.2f}·h, h = {hh:.0e}:  Δ/(hk) = {float(quot.subs({h: hh, k: s_ * hh})):+.4f}"
+    )

@@ -720,5 +720,6 @@ transition(zl)
 ```
 
 ```{code-cell} ipython3
-
+# demonstrate use of pack/unpack
+# pack does things that concatenate and stack does, unpack reverses pack
 ```

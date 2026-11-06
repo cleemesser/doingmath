@@ -42,7 +42,7 @@
 # and explicitly:
 #
 # $$DF \;=\; \underbrace{\tfrac{1}{n}(\operatorname{tr} DF)\,I}_{\substack{\text{isotropic scaling}\\ \text{(uniform dilation)}}}
-#            \;+\; \underbrace{S_0}_{\substack{\text{trace-free symmetric}\\ \text{(anisotropic stretch)}}}
+#            \;+\; \underbrace{S_0}_{\substack{\text{trace-free symmetric}\\ \text{(infinitismal shear)}}}
 #            \;+\; \underbrace{A}_{\substack{\text{antisymmetric}\\ \text{(infinitesimal rotation)}}}$$
 #
 # The word *isotropic* is doing real work there. $\tfrac{1}{n}(\operatorname{tr}DF)I$ is not "the
@@ -122,6 +122,7 @@ import numpy as np
 import sympy as sp
 import matplotlib.pyplot as plt
 from scipy.linalg import expm, polar
+sp.init_printing()
 
 plt.rcParams.update(
     {
@@ -146,6 +147,11 @@ RED = "#ef5350"
 PURPLE = "#ce93d8"
 YELLOW = "#ffd54f"
 GREY = "#888888"
+
+
+# %%
+s0 = sp.Matrix([[2,1,0], [0,-1, 0], [0,0,-1]])
+s0, sp.exp(s0), sp.exp(s0) @ sp.exp(s0)
 
 
 # %% [markdown]
@@ -320,7 +326,7 @@ def curl2_ad(F, p):
 # Write $J = [DF(p)]$, an $n\times n$ matrix. The splitting
 #
 # $$J \;=\; \underbrace{\tfrac{\operatorname{tr}J}{n}I}_{\text{dilation}}
-#   \;+\;\underbrace{\left(\tfrac{J+J^{\mathsf T}}{2}-\tfrac{\operatorname{tr}J}{n}I\right)}_{S_0,\ \text{shear}}
+#   \;+\;\underbrace{\left(\tfrac{J+J^{\mathsf T}}{2}-\tfrac{\operatorname{tr}J}{n}I\right)}_{S_0,\ \text{anisotropic stretch}}
 #   \;+\;\underbrace{\tfrac{J-J^{\mathsf T}}{2}}_{A,\ \text{rotation}}$$
 #
 # is linear algebra: every matrix is (symmetric part) + (antisymmetric part), and every symmetric
@@ -342,12 +348,13 @@ def curl2_ad(F, p):
 # antisymmetric part, repackaged as a vector by the hat map. Nothing else about $DF$ appears.
 
 # %% [markdown]
-# ### What the first piece is *not*
+# ### What does the divergence tell you?
 #
-# A natural first reading takes $\tfrac{\operatorname{tr}J}{n}I$ as "the diagonal of $J$", and $S_0$
-# as "the off-diagonal part". This is not quite right. The divergence is not a full account of the stretching action of $DF$.
+# The divergence at a point tells you about the rate of expansion or contraction of a small region. For a fluid, if you had a small droplet of fluid (or region of gas), if it is positive it means that the droplet is expanding. If it is negative, the droplet is contracting. This could be because fluid is being injected into the system or for a gas, it might actually be expanding. If it is zero, that means there is no change. For a fluid, if this is true everywhere, this would be saying that the fluid is incompressible and no new fluid enters the system or exits it.
 #
-# Here is the counterexample. In the plane, $[DF]_p = \begin{pmatrix}2&0\\0&0\end{pmatrix}$ stretches $x$ and leaves $y$
+# The divergence is not a full account of the stretching action of $DF$, just the average. Here are some examples with the same average growth but different types of growth:
+#
+# In the plane, $[DF]_p = \begin{pmatrix}2&0\\0&0\end{pmatrix}$ stretches $x$ and leaves $y$
 # alone. $[DF]_p = \begin{pmatrix}1&0\\0&1\end{pmatrix}$ expands evenly in every direction. The two have the same divergence, $2$.
 #
 # What tells them apart is $S_0 = \begin{pmatrix}1&0\\0&-1\end{pmatrix}$. That matrix is
@@ -961,7 +968,7 @@ print(
 # %%
 Jrot = np.array([[0.0, -1.0], [1.0, 0.0]])  # pure rotation field (−y, x): div 0, curl 2
 
-Pstretch = np.array([[2.0, 0.0], [0.0, 1.0]])  # non-orthogonal: an anisotropic stretch
+Pstretch = np.array([[2.0, 0.0], [0.0, 1.0]])  # non-orthogonal: shear - an anisotropic stretch
 th0 = 0.7
 Q = np.array([[np.cos(th0), -np.sin(th0)], [np.sin(th0), np.cos(th0)]])  # orthogonal
 

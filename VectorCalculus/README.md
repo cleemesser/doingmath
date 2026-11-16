@@ -1,4 +1,4 @@
-# Vector Calculus: what $\operatorname{div}$ and $\operatorname{curl}$ say about $DF$
+# Vector Calculus: what $\mathop{\text{div}}$ and $\mathop{\text{curl}}$ say about $DF$
 
 A vector field $F:\mathbb{R}^n\to\mathbb{R}^n$ is unusual among smooth maps. Its derivative at a
 point is an endomorphism of the tangent space, $DF(p):T_p\mathbb{R}^n\to T_p\mathbb{R}^n$. An
@@ -35,16 +35,16 @@ Notebook 3 steps back and asks what *all* the competing generalizations of curl 
 ### 1. Div_Curl_and_the_Jacobian
 
 This notebook splits $DF$ into dilation, strain and spin. It identifies
-$\operatorname{div}F=\operatorname{tr}DF$ with the first piece, and
-$\operatorname{curl}F=2\,\mathrm{vee}(\operatorname{skew}DF)$ with the third.
+$\mathop{div}F=\mathop{tr}DF$ with the first piece, and
+$\mathop{curl}F=2\,\mathrm{vee}(\mathop{skew}DF)$ with the third.
 
 Gradient enters from the other end. $D(\nabla f)$ is the Hessian, which is symmetric by Clairaut's
-theorem. So a gradient field has no spin part at all. That gives $\operatorname{curl}\nabla f=0$ and
-$\operatorname{div}\nabla f=\operatorname{tr}\operatorname{Hess}f=\Delta f$.
+theorem. So a gradient field has no spin part at all. That gives $\mathop{curl}\nabla f=0$ and
+$\mathop{div}\nabla f=\mathop{tr}\mathop{Hess}f=\Delta f$.
 
 It then covers Liouville's formula, where divergence is the log-rate of volume change. It covers the
 Cauchy-Stokes reading, where curl is twice the mean angular velocity of material line elements. The
-Spivak forms picture proves $d\iota_F\mu=(\operatorname{div}F)\mu$ and $dF^\flat=2A$ symbolically.
+Spivak forms picture proves $d\iota_F\mu=(\mathop{div}F)\mu$ and $dF^\flat=2A$ symbolically.
 Stokes' theorem appears as the coordinate-free *definition*, with the $O(r^2)$ error coefficient
 predicted and then checked. The last sections cover why curl is a vector only when $n=3$, what the
 two operators are blind to, and a closing note. That note uses Schur's lemma to prove that div and
@@ -92,7 +92,7 @@ count with the object it was counting.
 The spin bivector $A=\tfrac12(DF-DF^{\mathsf T})$ exists in every dimension and every signature. By
 the real Schur form it is $\lfloor n/2\rfloor$ rotation planes at $\lfloor n/2\rfloor$ independent
 speeds. The vector curl needs two coincidences at once. A bivector in $\mathbb{R}^{n\le3}$ must have
-only one plane, which is measured by $\operatorname{Pf}A=0$. A plane in $\mathbb{R}^3$ must have a
+only one plane, which is measured by $\mathop{Pf}A=0$. A plane in $\mathbb{R}^3$ must have a
 normal line. $n=5$ has the second without the first.
 
 Then it turns to spacetime. $F_{\mu\nu}=\partial_\mu A_\nu-\partial_\nu A_\mu$ is that same
@@ -141,7 +141,7 @@ in a scorecard where no row scores seven.
 
 Div and curl read two of the three pieces of $DF$. They are not a complete description of it.
 
-$$DF \;=\; \underbrace{\tfrac{1}{n}(\operatorname{tr}DF)I}_{\text{divergence}}
+$$DF \;=\; \underbrace{\tfrac{1}{n}(\mathop{tr}DF)I}_{\text{divergence}}
         \;+\; \underbrace{S_0}_{\text{rate of strain, invisible}}
         \;+\; \underbrace{A}_{\text{curl}},
 \qquad n^2 = 1 + \left(\tfrac{n(n+1)}{2}-1\right) + \tbinom{n}{2}.$$
@@ -149,10 +149,10 @@ $$DF \;=\; \underbrace{\tfrac{1}{n}(\operatorname{tr}DF)I}_{\text{divergence}}
 In $\mathbb{R}^3$ that is $9 = 1 + 5 + 3$. The middle piece holds most of the components, and
 neither operator reports it. Three consequences the notebook makes concrete:
 
-- $F(x,y)=(y,x)$ has $\operatorname{div}=0$ and $\operatorname{curl}=0$ everywhere, yet $DF\neq0$.
+- $F(x,y)=(y,x)$ has $\mathop{div}=0$ and $\mathop{curl}=0$ everywhere, yet $DF\neq0$.
   Point by point, div and curl are far from determining the derivative. Globally they almost do,
   which is Helmholtz. The leftover ambiguity is harmonic, so by Hodge it is topological.
-- $\operatorname{div}$ needs less structure than $\operatorname{grad}$ or $\operatorname{curl}$.
+- $\mathop{div}$ needs less structure than $\mathop{grad}$ or $\mathop{curl}$.
   Every invertible change of frame leaves the trace alone, so divergence needs only a notion of
   volume. The inner product defines the transpose, and so the symmetric/antisymmetric split. So curl
   needs a metric, plus an orientation before it can be a vector at all. Gradient meets the same fact
@@ -161,9 +161,9 @@ neither operator reports it. Three consequences the notebook makes concrete:
   $\nabla_{\!M}f=M^{-1}\nabla f$. The notebook shows both. A gradient arrow moves when the metric
   changes. A pure rotation picks up a strain part under a non-orthogonal change of coordinates,
   while its divergence stays put.
-- A gradient field is exactly the case $A=0$. $D(\nabla f)=\operatorname{Hess}f$ is symmetric, so
-  $\operatorname{curl}\nabla f=0$ is not a computation. It is the symmetry of second partials. And
-  $\operatorname{div}\nabla f=\Delta f$ makes the Laplacian the trace of the Hessian, which is the
+- A gradient field is exactly the case $A=0$. $D(\nabla f)=\mathop{Hess}f$ is symmetric, so
+  $\mathop{curl}\nabla f=0$ is not a computation. It is the symmetry of second partials. And
+  $\mathop{div}\nabla f=\Delta f$ makes the Laplacian the trace of the Hessian, which is the
   same projection one step along. A harmonic $f$ removes the dilation piece too, so only strain is
   left. That is where the "invisible" fields above come from.
 
@@ -171,7 +171,7 @@ The other half of the thread is Spivak's. There is one operator, $d$, used in th
 metric and the orientation are what disguise it as grad, curl and div.
 
 A closing section, §10 and only §10, names the structure in the language of group representations.
-It writes $\mathfrak{gl}(n)=\mathbb{R}I\oplus\operatorname{Sym}_0(n)\oplus\mathfrak{so}(n)$ as
+It writes $\mathfrak{gl}(n)=\mathbb{R}I\oplus\mathop{Sym}_0(n)\oplus\mathfrak{so}(n)$ as
 irreducible $SO(n)$ representations. It then uses Schur's lemma to turn "natural" into "unique".
 Divergence is the only rotation-invariant scalar, and curl the only equivariant vector, that a first
 derivative of a vector field can produce. Both multiplicities are *measured* numerically. The method
@@ -203,7 +203,7 @@ outright. That is the only safe design. A differentiation layer that quietly pro
 wrong numbers is worse than one that does not exist.
 
 The three versions agree numerically wherever they overlap. The same
-$\Delta(\operatorname{div}F) = -2.008597054518664$ and $\det D\varphi_T = 4.657903971532783$ come
+$\Delta(\mathop{div}F) = -2.008597054518664$ and $\det D\varphi_T = 4.657903971532783$ come
 out of finite differences, `autograd`, JAX and PyTorch. That is the best cross-check any of them
 has.
 
@@ -216,7 +216,7 @@ has.
   Green's, Gauss's and Stokes's theorems as one theorem.
 - H. Flanders, *Differential Forms with Applications to the Physical Sciences*, Academic Press, 1963.
 - V. I. Arnold, *Mathematical Methods of Classical Mechanics*, 2nd ed., Springer, 1989. Ch. 7 covers
-  forms. §16 covers $\mathcal{L}_F\mu=(\operatorname{div}F)\mu$.
+  forms. §16 covers $\mathcal{L}_F\mu=(\mathop{div}F)\mu$.
 - T. Frankel, *The Geometry of Physics*, 3rd ed., CUP, 2011. This covers what needs a metric and
   what does not.
 - T. Needham, *Visual Differential Geometry and Forms*, Princeton, 2021.
@@ -246,13 +246,13 @@ has.
 ## Related notebooks in this repository
 
 - [`GeometricLinearAlgebra/04_Volume_Determinant_Trace`](../GeometricLinearAlgebra/04_Volume_Determinant_Trace.py)
-  covers the linear case, $\operatorname{tr}T=\frac{d}{dt}\big\rvert_0\det(I+tT)$ and
-  $\det e^{tT}=e^{t\operatorname{tr}T}$. This directory is its nonlinear continuation.
+  covers the linear case, $\mathop{tr}T=\frac{d}{dt}\big\rvert_0\det(I+tT)$ and
+  $\det e^{tT}=e^{t\mathop{tr}T}$. This directory is its nonlinear continuation.
 - [`LieGroups/VectorField_View_Lie_Theory`](../LieGroups/VectorField_View_Lie_Theory.py) covers
   flows, the Jacobi-Lie bracket, and $\exp$ as a flow.
 - [`LieGroups/SO3_Lie_Theory`](../LieGroups/SO3_Lie_Theory.py) covers the hat map from
   $\mathbb{R}^3$ to antisymmetric matrices. That map turns the antisymmetric part of $DF$ into
-  $\tfrac12\operatorname{curl}F$.
+  $\tfrac12\mathop{curl}F$.
 
 ## Workflow
 

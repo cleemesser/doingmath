@@ -149,3 +149,9 @@ SpectralTheory/*_quarto.html
 SpectralTheory/*_quarto.pdf
 SpectralTheory/*_quarto.typ
 SpectralTheory/*_quarto_files/
+
+# agents
+.pi/
+
+# editors
+.vscode/

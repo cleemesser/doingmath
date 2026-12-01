@@ -20,7 +20,7 @@ the classical vector-calculus theorems of Green, Gauss and Stokes are a single t
 in disguise, and that the disguise is the coordinate-bound notation of $\mathrm{grad}$,
 $\mathrm{curl}$ and $\mathrm{div}$.
 
-The route is short and steep — 146 pages — in three steps:
+The route is short — 146 pages — in three steps:
 
 1. **Differentiation done right** (Ch. 1–2). The derivative $Df(a)$ is a *linear map*,
    defined by an approximation condition, not an array of partials. Partial derivatives

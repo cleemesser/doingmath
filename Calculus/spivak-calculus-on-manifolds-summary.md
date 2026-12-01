@@ -82,7 +82,7 @@ classical Stokes as corollaries. That ordering is the argument of the book.
 | --- | --- | --- |
 | $\mathcal{T}^{k}(V)$ | the space of $k$-**tensors** on $V$ (multilinear $V^{k}\rightarrow\mathbb{R}$) | 75 |
 | $S\otimes T$ | the **tensor product** | 75 |
-| $\Lambda^{k}(V)$ | **alternating** $k$-tensors — *but see the Addenda note below* | 78 |
+| $\Lambda^{k}(V)$ | **alternating** $k$-tensors — *but see the Addenda note below* use $\Omega^{k}(V)$ instead | 78 |
 | $\mathrm{Alt}(T)$ | the alternation operator, $\frac{1}{k!}\sum_{\sigma\in S_{k}}\mathrm{sgn}\,\sigma\cdot T(v_{\sigma(1)},\dots)$ | 78 |
 | $\mathrm{sgn}\,\sigma$ | the **sign of a permutation**: $+1$ if even, $-1$ if odd | 78 |
 | $\omega\wedge\eta$ | the **wedge product** | 79 |
